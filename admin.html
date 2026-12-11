@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hoon Hoon｜賣家管理後台</title>
+<title>李知勳屬性卡套｜賣家管理後台</title>
 <style>
 :root{--bg:#f4f6f5;--card:#fff;--ink:#62574f;--muted:#968b82;--brown:#8b7969;--pink:#f7dfe2;--mint:#e4f1ed;--line:#ece7e2;--accent:#9b8979}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
@@ -33,7 +33,7 @@ footer{font-size:12px;color:var(--muted);padding:22px 0;text-align:center}
 @media(max-width:760px){.layout{grid-template-columns:1fr}aside{position:sticky;top:72px;z-index:2;padding:8px;overflow:auto;border-right:0;border-bottom:1px solid var(--line)}nav{display:flex;min-width:max-content}nav button{width:auto;padding:10px}.grid,.row{grid-template-columns:1fr}.stats{grid-template-columns:1fr}main{padding:18px}}
 </style></head>
 <body>
-<header><div class="brand">🍚 Hoon Hoon ice cream <small>SELLER CONTROL PANEL</small></div><span class="tag">管理介面示範版</span></header>
+<header><div class="brand">李知勳屬性卡套 · ✨ 🍚𝗛𝗼𝗼𝗻 𝗛𝗼𝗼𝗻 𝗶𝗰𝗲 𝗰𝗿𝗲𝗮𝗺🍚✨ <small>SELLER CONTROL PANEL</small></div><span class="tag">管理介面示範版</span></header>
 <div class="layout">
 <aside><nav>
 <button class="active" data-tab="home">🏠 總覽</button>
@@ -47,7 +47,7 @@ footer{font-size:12px;color:var(--muted);padding:22px 0;text-align:center}
 <main>
 <section id="home" class="panel active">
 <h1>管理總覽</h1><div class="sub">在這裡設定你的賣場，不必每次重新製作網站。</div>
-<div class="stats"><div class="stat">目前商品數<b id="statProducts">1</b></div><div class="stat">販售活動<b id="statEvent">1</b></div><div class="stat">示範訂單<b>0</b></div></div>
+<div class="stats"><div class="stat">目前商品數<b id="statProducts">1</b></div><div class="stat">販售活動<b id="statEvent">1</b></div><div class="stat">示範訂單（非真實資料）<b>0</b></div></div>
 <div class="card"><h2>目前販售活動</h2><div id="homeEvent"></div><button class="btn" onclick="tab('event')">編輯活動設定</button></div>
 <div class="card"><h2>快速操作</h2><button class="btn" onclick="tab('products')">＋ 新增商品</button><button class="btn light" onclick="tab('design')">修改網站外觀</button></div>
 <div class="note">這是可在本機瀏覽器操作的管理介面原型。資料會暫存在目前瀏覽器，不會真的發布到公開網站，也不會接收客人訂單。正式版需要再接上雲端資料庫、管理員登入及安全的圖片／匯款檔案儲存。</div>
@@ -73,7 +73,7 @@ footer{font-size:12px;color:var(--muted);padding:22px 0;text-align:center}
 <div class="card"><h2>商品列表</h2><div id="productList"></div></div>
 </section>
 <section id="orders" class="panel">
-<h1>訂單管理</h1><div class="sub">正式版會在這裡顯示客人送出的訂單。</div>
+<h1>訂單管理</h1><div class="sub">正式版會在這裡顯示客人送出的訂單；目前尚未連接雲端資料庫。</div>
 <div class="card"><h2>訂單列表</h2><div class="note">目前尚未連接公開下單頁，因此沒有真實訂單。正式版會提供訂單編號、顧客資料、商品明細、匯款後五碼、匯款截圖、付款狀態及出貨狀態，並可匯出試算表。</div></div>
 </section>
 <section id="payment" class="panel">

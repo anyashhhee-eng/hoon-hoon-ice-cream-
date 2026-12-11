@@ -1,26 +1,16 @@
-# Hoon Hoon ice cream
+# 李知勳屬性卡套 · Hoon Hoon ice cream
 
-GitHub Pages 靜態網站專案。
+沿用原本 GitHub Pages Repository：`anya_shhhee/hoon-hoon-ice-cream`。
 
-## 網頁入口
-- `index.html`：公開商品展示／下單頁面（目前為預覽表單，尚未真正建立訂單）
-- `admin.html`：賣家管理介面原型（目前資料僅存在開啟它的瀏覽器）
+## 本次修改
+- 首頁標題改為「李知勳屬性卡套 ✨ 🍚𝗛𝗼𝗼𝗻 𝗛𝗼𝗼𝗻 𝗶𝗰𝗲 𝗰𝗿𝗲𝗮𝗺🍚✨」
+- 客人流程調整為先匯款，再填網站訂單，賣家確認後通知使用 7-11 賣貨便。
+- 新增社群名稱、匯款後五碼及匯款截圖欄位。
+- 使用相對路徑載入 `assets/` 圖片。
+- 管理頁保留為示範原型。
 
-## 發布到 GitHub Pages
-1. 建立名為 `hoon-hoon-ice-cream` 的 GitHub repository。
-2. 將本資料夾內所有檔案與 `assets` 資料夾上傳至 repository 根目錄。
-3. 到 repository 的 **Settings → Pages**。
-4. 在 **Build and deployment** 選擇 **Deploy from a branch**。
-5. Branch 選 `main`，資料夾選 `/(root)`，按 **Save**。
-6. 等待 GitHub Pages 部署完成。
+## 更新 GitHub
+將本資料夾內的 `index.html`、`admin.html`、`README.md`、`assets/` 上傳並覆蓋 Repository 根目錄同名檔案。
 
-預期網址：
-https://anya_shhhee.github.io/hoon-hoon-ice-cream/
-
-管理介面網址：
-https://anya_shhhee.github.io/hoon-hoon-ice-cream/admin.html
-
-## 正式營運前仍需完成
-此專案目前只有靜態前端。表單不會保存或寄出訂單，管理頁也不會和客人頁同步資料。
-正式收單需要雲端資料庫、管理員驗證、檔案安全儲存及訂單通知；賣貨便寄件流程也需另行確認可用的官方整合方式。
-不要將真實銀行帳號、密碼、API 金鑰或顧客個資寫入公開 repository。
+## 重要：尚非正式收單系統
+目前表單不會傳送或保存訂單，管理頁也不會接收訂單。正式營運前，必須接上雲端資料庫、管理員登入、私人圖片儲存及安全的訂單查詢驗證。不要把銀行帳號、API 金鑰、顧客資料放進公開 GitHub 檔案。銀行匯款資訊也尚未填入此版，請先核對後再公開。
