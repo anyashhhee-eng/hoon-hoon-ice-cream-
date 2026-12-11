@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="zh-Hant">
 <head>
@@ -44,7 +45,7 @@ header{background:var(--taupe);padding:24px 14px;text-align:center}
   background:#eaf5f2;border-radius:18px
 }
 .price{font-size:30px;font-weight:950;color:#b27e78}
-.desc{line-height:1.9}
+.desc{line-height:1.9;white-space:pre-line}
 .note{
   background:#fff5e8;border-radius:14px;padding:14px;
   line-height:1.8;font-size:14px;margin:15px 0
@@ -81,11 +82,15 @@ button{
   background:#eaf5f2;border-radius:14px
 }
 .status{
-  background:#eaf5f2;border-radius:12px;padding:12px;line-height:1.7
+  background:#eaf5f2;border-radius:12px;padding:12px;line-height:1.7;
+  overflow-wrap:anywhere
 }
 .warning{background:#fff1f1;border:1px solid #f2cccc}
 footer{text-align:center;background:var(--taupe);color:white;padding:24px}
-button:disabled{opacity:.6;cursor:wait}
+button:disabled{opacity:.6;cursor:not-allowed}
+.result{margin-top:14px}
+.result-row{padding:9px 0;border-bottom:1px solid #e8e2dc}
+.result-row:last-child{border-bottom:0}
 @media(max-width:700px){
   .product,.grid,.gallery{grid-template-columns:1fr}
   .brand{padding:12px}
@@ -115,23 +120,23 @@ button:disabled{opacity:.6;cursor:wait}
 <main class="wrap">
 
 <section class="product">
-  <img
-    src="assets/card-holder-detail.jpg"
-    alt="Hoon Hoon 冰淇淋卡套實品展示"
-    onerror="this.style.display='none';document.getElementById('imgFallback').hidden=false"
-  >
-  <div id="imgFallback" hidden class="status">
-    商品圖片載入失敗，請確認 assets/card-holder-detail.jpg。
+  <div>
+    <img
+      src="assets/card-holder-detail.jpg"
+      alt="Hoon Hoon 冰淇淋卡套實品展示"
+      onerror="this.style.display='none';document.getElementById('imgFallback').hidden=false"
+    >
+    <div id="imgFallback" hidden class="status">
+      商品圖片載入失敗，請確認 assets/card-holder-detail.jpg。
+    </div>
   </div>
 
   <div>
     <h2 id="productName">Hoon Hoon 冰淇淋卡套</h2>
     <div class="price" id="price">NT$480／個</div>
-    <p class="desc" id="description">
-      尺寸約 12 × 17 cm，可放入硬卡套。<br>
-      內容物包含：小貼紙、掛布鑰匙圈 ×1、外包裝盒。<br>
-      <b>售價 NT$480 為整組價格，沒有獨立加購。</b>
-    </p>
+    <p class="desc" id="description">尺寸約 12 × 17 cm，可放入硬卡套。
+內容物包含：小貼紙、掛布鑰匙圈 ×1、外包裝盒。
+售價 NT$480 為整組價格，沒有獨立加購。</p>
 
     <div class="qty">
       <button type="button" id="minus">−</button>
@@ -154,7 +159,6 @@ button:disabled{opacity:.6;cursor:wait}
   </div>
 </section>
 
-<!-- 下單流程與注意事項 -->
 <section class="card">
   <h2>🍓 下單流程</h2>
 
@@ -171,10 +175,7 @@ button:disabled{opacity:.6;cursor:wait}
     銀行：中華郵政（郵局）<br>
     銀行代碼：700<br>
     匯款帳號：<b>00312040769780</b><br><br>
-    <button
-      type="button"
-      onclick="navigator.clipboard.writeText('00312040769780').then(()=>alert('匯款帳號已複製！')).catch(()=>alert('複製失敗，請手動複製帳號。'))"
-    >
+    <button type="button" id="copyBank">
       📋 複製匯款帳號
     </button>
   </div>
@@ -187,33 +188,24 @@ button:disabled{opacity:.6;cursor:wait}
 
   <div class="note warning">
     <b>⚠️ 下單注意事項</b><br><br>
-
-    ① 卡套屬於客製化飯製商品，依適用法規及客製化商品相關規定辦理，七日鑑賞期之適用情形依法律規定。<br><br>
-
+    ① 卡套屬於客製化飯製商品，無七日鑑賞期。<br><br>
     ② 卡套製作日期約 2 個月（不含運送時間），急單請勿下單。<br><br>
-
     ③ 卡套之設計版權為 anya 所有，嚴禁任何侵權行為。<br><br>
-
     ④ 卡套之設計皆為人工畫師繪製及版主之發想，無任何使用 AI 或抄襲侵權行為。<br><br>
-
     ⑤ 因絨毛卡套為手工製品，可能會有細微瑕疵，完美主義者請勿下單。<br><br>
-
     ⑥ 收到商品後，若有任何重大、明顯瑕疵，皆可聯絡賣家申請換貨。<br><br>
-
     ⑦ 若訂購數量未滿 50 個，可能流團❗️
   </div>
 </section>
 
-<!-- 訂單表單 -->
 <section class="card">
   <h2>🧾 填寫訂單資料</h2>
 
   <div class="note">
-    送出後會建立訂單。請確認匯款資訊正確，並只上傳付款證明圖片。
+    送出後會建立訂單，並顯示訂單編號。請截圖保存，以便日後查詢。
   </div>
 
   <form id="orderForm">
-
     <label>社群名稱（必填）</label>
     <input required name="socialName" maxlength="100"
       placeholder="Instagram / X 帳號或暱稱">
@@ -253,22 +245,58 @@ button:disabled{opacity:.6;cursor:wait}
       <span id="total">NT$480</span>
     </div>
 
-    <button id="submitBtn" type="submit" style="width:100%">
+    <button id="submitBtn" type="submit" style="width:100%" disabled>
       確認並送出訂單
     </button>
 
     <p id="message" class="status" role="status">
-      請先完成匯款，再填寫訂單。
+      正在讀取商品資料……
     </p>
-
   </form>
+</section>
+
+<!-- 買家自行查單 -->
+<section class="card" id="lookupSection">
+  <h2>🔎 買家自行查詢訂單</h2>
+
+  <div class="note">
+    請輸入下單成功時取得的訂單編號，以及下單時填寫的完整手機號碼。
+    兩項資料都正確才能查詢。
+  </div>
+
+  <form id="lookupForm">
+    <label>訂單編號</label>
+    <input
+      id="lookupOrderId"
+      type="text"
+      required
+      maxlength="36"
+      placeholder="請輸入完整訂單編號"
+    >
+
+    <label>下單時的完整手機號碼</label>
+    <input
+      id="lookupPhone"
+      type="tel"
+      required
+      maxlength="30"
+      placeholder="請輸入下單時填寫的電話"
+    >
+
+    <button id="lookupBtn" type="submit" style="width:100%">
+      查詢我的訂單
+    </button>
+  </form>
+
+  <div id="lookupMessage" class="status result" hidden></div>
+  <div id="lookupResult" class="status result" hidden></div>
 </section>
 
 </main>
 
 <footer>
   ♡ 李知勳屬性卡套 ♡<br>
-  ✨ 🍚𝗛𝗼𝗼𝗻 𝗛𝗼𝗼𝗻 𝗶𝗰𝗲 𝗰𝗿𝗲𝗮𝗺🍚✨
+  ✨ 🍚𝗛𝗼𝗼𝗻 𝗛𝗼𝗼𝗻 ice cream🍚✨
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -281,6 +309,8 @@ let qty = 1;
 let productId = null;
 let price = 480;
 let client = null;
+let saleAllowed = false;
+let productReady = false;
 
 function updateTotal(){
   qty = Math.max(1, Math.min(20, Number($('qtyInput').value) || 1));
@@ -313,11 +343,18 @@ function ready(){
     !window.SUPABASE_PUBLISHABLE_KEY.includes('在這裡');
 }
 
+function updateSubmitButton(){
+  $('submitBtn').disabled = !(productReady && saleAllowed);
+}
+
+function formatDate(value){
+  return new Date(value).toLocaleString('zh-TW');
+}
+
 async function init(){
 
   if(!ready()){
     show('網站尚未設定 Supabase，暫時不能收單。');
-    $('submitBtn').disabled = true;
     return;
   }
 
@@ -337,50 +374,70 @@ async function init(){
   if(error){
     console.error(error);
     show('目前無法讀取商品資料，請稍後再試。');
-    $('submitBtn').disabled = true;
     return;
   }
 
-  if(data){
-    productId = data.id;
-    price = Number(data.price) || 480;
-
-    $('productName').textContent = data.name;
-    $('price').textContent = 'NT$' + price + '／個';
-    $('description').textContent = data.description || '';
-
-    if(data.sale_start && data.sale_end){
-      $('saleTime').textContent =
-        '販售時間｜' +
-        new Date(data.sale_start).toLocaleString('zh-TW') +
-        ' — ' +
-        new Date(data.sale_end).toLocaleString('zh-TW');
-    }
-
-    updateTotal();
-
-    const now = Date.now();
-
-    if(
-      (data.sale_start && now < new Date(data.sale_start).getTime()) ||
-      (data.sale_end && now > new Date(data.sale_end).getTime())
-    ){
-      $('submitBtn').disabled = true;
-      show('目前不在販售時間內，暫停接單。');
-    }
-
-  }else{
+  if(!data){
     show('目前沒有上架商品，暫停接單。');
-    $('submitBtn').disabled = true;
+    return;
+  }
+
+  productId = data.id;
+  price = Number(data.price) || 480;
+
+  $('productName').textContent = data.name;
+  $('price').textContent = 'NT$' + price + '／個';
+  $('description').textContent = data.description || '';
+
+  if(data.sale_start && data.sale_end){
+    $('saleTime').textContent =
+      '販售時間｜' +
+      formatDate(data.sale_start) +
+      ' — ' +
+      formatDate(data.sale_end);
+  }
+
+  updateTotal();
+  productReady = true;
+
+  const now = Date.now();
+  const start = data.sale_start ? new Date(data.sale_start).getTime() : null;
+  const end = data.sale_end ? new Date(data.sale_end).getTime() : null;
+
+  saleAllowed =
+    (!start || now >= start) &&
+    (!end || now <= end);
+
+  updateSubmitButton();
+
+  if(!saleAllowed){
+    show('目前不在販售時間內，暫停接單。');
+  }else{
+    show('商品資料已載入，請先完成匯款，再填寫訂單。');
   }
 }
+
+$('copyBank').addEventListener('click', async () => {
+  try{
+    await navigator.clipboard.writeText('00312040769780');
+    alert('匯款帳號已複製！');
+  }catch(error){
+    alert('複製失敗，請手動複製帳號：00312040769780');
+  }
+});
 
 $('orderForm').addEventListener('submit', async e => {
 
   e.preventDefault();
 
-  if(!client || !productId){
+  if(!client || !productId || !productReady){
     show('網站尚未完成設定，無法送出。');
+    return;
+  }
+
+  if(!saleAllowed){
+    show('目前不在販售時間內，無法送出訂單。');
+    updateSubmitButton();
     return;
   }
 
@@ -415,17 +472,22 @@ $('orderForm').addEventListener('submit', async e => {
     return;
   }
 
+  const phone = String(fd.get('phone')).trim();
+
+  if(!phone){
+    show('請填寫聯絡電話。');
+    return;
+  }
+
   $('submitBtn').disabled = true;
   show('正在安全上傳付款證明並建立訂單，請不要關閉頁面。');
-
-  let proofPath = null;
 
   try{
 
     const ext = file.type === 'image/png' ? 'png' :
       file.type === 'image/webp' ? 'webp' : 'jpg';
 
-    proofPath = 'incoming/' + crypto.randomUUID() + '.' + ext;
+    const proofPath = 'incoming/' + crypto.randomUUID() + '.' + ext;
 
     const up = await client.storage
       .from('payment-proofs')
@@ -436,10 +498,14 @@ $('orderForm').addEventListener('submit', async e => {
 
     if(up.error) throw up.error;
 
+    // 由瀏覽器產生訂單 UUID，避免要求買家 SELECT 訂單資料表。
+    const orderId = crypto.randomUUID();
+
     const payload = {
+      id:orderId,
       social_name:String(fd.get('socialName')).trim(),
       recipient_name:String(fd.get('recipient')).trim(),
-      phone:String(fd.get('phone')).trim(),
+      phone:phone,
       quantity:q,
       total_amount:price * q,
       bank_last5:last,
@@ -455,21 +521,28 @@ $('orderForm').addEventListener('submit', async e => {
 
     const ins = await client
       .from('orders')
-      .insert(payload)
-      .select('id')
-      .single();
+      .insert(payload);
 
     if(ins.error) throw ins.error;
 
     show(
-      '訂單已送出！請截圖保存訂單編號：' +
-      ins.data.id +
+      '訂單已成功送出！請截圖保存以下訂單編號：' +
+      orderId +
       '。賣家核對款項後會再聯絡你安排 7-11 賣貨便。'
     );
+
+    // 保留訂單編號，方便買家直接帶入查單欄位。
+    $('lookupOrderId').value = orderId;
+    $('lookupPhone').value = phone;
 
     f.reset();
     $('qtyInput').value = 1;
     updateTotal();
+
+    $('lookupSection').scrollIntoView({
+      behavior:'smooth',
+      block:'start'
+    });
 
   }catch(err){
 
@@ -481,9 +554,115 @@ $('orderForm').addEventListener('submit', async e => {
     );
 
   }finally{
+    updateSubmitButton();
+  }
 
-    $('submitBtn').disabled = false;
+});
 
+// 買家查單：透過 Supabase 安全 RPC，比對訂單編號與完整電話。
+$('lookupForm').addEventListener('submit', async e => {
+
+  e.preventDefault();
+
+  $('lookupResult').hidden = true;
+  $('lookupMessage').hidden = false;
+  $('lookupMessage').textContent = '正在查詢訂單……';
+  $('lookupBtn').disabled = true;
+
+  try{
+
+    if(!client){
+      throw new Error('網站尚未完成設定，請稍後再試。');
+    }
+
+    const orderId = $('lookupOrderId').value.trim();
+    const phone = $('lookupPhone').value.trim();
+
+    const uuidPattern =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+    if(!uuidPattern.test(orderId)){
+      throw new Error('請輸入正確的訂單編號。');
+    }
+
+    if(!phone){
+      throw new Error('請輸入下單時的完整手機號碼。');
+    }
+
+    const {data, error} = await client.rpc('lookup_my_order',{
+      p_order_id:orderId,
+      p_phone:phone
+    });
+
+    if(error) throw error;
+
+    const order = Array.isArray(data) ? data[0] : data;
+
+    if(!order){
+      $('lookupMessage').textContent =
+        '查無訂單或資料不符，請確認訂單編號及手機號碼。';
+      return;
+    }
+
+    $('lookupMessage').hidden = true;
+    $('lookupResult').hidden = false;
+
+    $('lookupResult').innerHTML = '';
+
+    const heading = document.createElement('b');
+    heading.textContent = '🎉 找到你的訂單！';
+    $('lookupResult').appendChild(heading);
+
+    const fields = [
+      ['訂單編號',order.order_id],
+      ['購買數量',order.quantity + ' 個'],
+      ['商品金額','NT$' + Number(order.total_amount).toLocaleString()],
+      ['付款狀態',order.payment_status || '待核對'],
+      ['出貨狀態',order.shipping_status || '待處理'],
+      ['訂單建立時間',order.created_at ? formatDate(order.created_at) : '']
+    ];
+
+    fields.forEach(([label,value]) => {
+      const row = document.createElement('div');
+      row.className = 'result-row';
+
+      const strong = document.createElement('b');
+      strong.textContent = label + '：';
+
+      const span = document.createElement('span');
+      span.textContent = String(value ?? '');
+
+      row.appendChild(strong);
+      row.appendChild(span);
+      $('lookupResult').appendChild(row);
+    });
+
+    const copyButton = document.createElement('button');
+    copyButton.type = 'button';
+    copyButton.textContent = '📋 複製訂單編號';
+    copyButton.style.marginTop = '12px';
+
+    copyButton.addEventListener('click', async () => {
+      try{
+        await navigator.clipboard.writeText(order.order_id);
+        alert('訂單編號已複製！');
+      }catch(error){
+        alert('複製失敗，請手動複製訂單編號。');
+      }
+    });
+
+    $('lookupResult').appendChild(copyButton);
+
+  }catch(err){
+
+    console.error(err);
+
+    $('lookupMessage').hidden = false;
+    $('lookupMessage').textContent =
+      '查詢失敗：' + (err.message || '請稍後再試。');
+
+  }finally{
+    $('lookupBtn').disabled = false;
   }
 
 });
