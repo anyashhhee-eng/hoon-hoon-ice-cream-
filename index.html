@@ -19,7 +19,28 @@ button:disabled{opacity:.6;cursor:wait}@media(max-width:700px){.product,.grid,.g
 <div><h2 id="productName">Hoon Hoon 冰淇淋卡套</h2><div class="price" id="price">NT$480／個</div><p class="desc" id="description">尺寸約 12 × 17 cm，可放入硬卡套。<br>內容物包含：小貼紙、掛布鑰匙圈 ×1、外包裝盒。<br><b>售價 NT$480 為整組價格，沒有獨立加購。</b></p>
 <div class="qty"><button type="button" id="minus">−</button><b id="qty">1</b><button type="button" id="plus">＋</button><span class="muted">不限購｜接單製作</span></div><div class="note">商品示意圖僅供參考，第三張設計稿預覽圖不是本次實際販售圖。</div></div></section>
 <section class="card"><h2>商品細節與配件</h2><div class="gallery"><img src="assets/accessories-and-packaging.jpg" alt="商品配件及包裝"><img src="assets/mascot-preview.png" alt="角色插畫預覽"></div></section>
-<section class="card"><h2>🍓 下單流程</h2><div class="status"><b>請依照以下順序完成：</b><br>① 先匯款 NT$480 × 購買數量。<br>② 填寫下方訂單資料，提供匯款後五碼及匯款截圖。<br>③ 賣家確認款項後，會再通知你使用 7-11 賣貨便下單。<br>④ 7-11 門市資訊於後續賣貨便下單時填寫／確認。</div><div class="note warning">付款資訊請以賣家另外提供的正確帳號為準。請勿依照未確認的帳號匯款。</div></section>
+
+<section class="card">
+  <h2>🍓 下單流程</h2>
+
+  <div class="status">
+    <b>請依照以下順序完成：</b><br>
+    ① 先匯款 NT$480 × 購買數量。<br>
+    ② 填寫下方訂單資料，提供匯款後五碼及匯款截圖。<br>
+    ③ 賣家確認款項後，會再通知你使用 7-11 賣貨便下單。<br>
+    ④ 7-11 門市資訊於後續賣貨便下單時填寫／確認。
+  </div>
+
+  <div class="note">
+    <b>💳 匯款資訊</b><br><br>
+    銀行：中華郵政（郵局）<br>
+    銀行代碼：700<br>
+    匯款帳號：<b>00312040769780</b><br><br>
+    <button type="button" onclick="navigator.clipboard.writeText('00312040769780').then(()=>alert('匯款帳號已複製！'))">
+      📋 複製匯款帳號
+    </button>
+  </div>
+</section>
 <section class="card"><h2>🧾 填寫訂單資料</h2><div class="note">送出後會建立訂單。請確認匯款資訊正確，並只上傳付款證明圖片。</div>
 <form id="orderForm">
 <label>社群名稱（必填）</label><input required name="socialName" maxlength="100" placeholder="Instagram / X 帳號或暱稱">
