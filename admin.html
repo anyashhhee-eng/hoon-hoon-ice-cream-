@@ -1,130 +1,27 @@
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>李知勳屬性卡套｜賣家管理後台</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hoon Hoon｜賣家管理後台</title>
 <style>
-:root{--bg:#f4f6f5;--card:#fff;--ink:#62574f;--muted:#968b82;--brown:#8b7969;--pink:#f7dfe2;--mint:#e4f1ed;--line:#ece7e2;--accent:#9b8979}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
-header{height:72px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 26px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
-.brand{font-weight:950;font-size:21px;color:var(--brown)}.brand small{display:block;font-size:11px;letter-spacing:2px;color:var(--muted);font-weight:700}
-.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 72px)}
-aside{background:#fff;border-right:1px solid var(--line);padding:22px 14px}
-nav button{display:flex;width:100%;border:0;background:transparent;color:var(--ink);padding:13px 14px;border-radius:12px;text-align:left;font-size:14px;font-weight:750;margin:4px 0;cursor:pointer}
-nav button.active,nav button:hover{background:var(--mint);color:#5e756d}
-main{padding:28px;max-width:1200px;width:100%;margin:auto}
-h1{font-size:27px;margin:0 0 7px;color:var(--brown)}.sub{color:var(--muted);font-size:14px;margin-bottom:23px}
-.panel{display:none}.panel.active{display:block}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
-.card h2{font-size:17px;margin:0 0 16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px}.stat b{display:block;font-size:25px;color:var(--brown);margin-top:7px}
-label{font-size:13px;font-weight:800;display:block;margin:12px 0 6px}
-input,textarea,select{width:100%;padding:11px 12px;border:1px solid #ded7d0;border-radius:10px;background:#fff;color:var(--ink);font:inherit}
-textarea{min-height:88px;resize:vertical}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.btn{border:0;border-radius:11px;background:var(--accent);color:white;padding:11px 16px;font-weight:800;cursor:pointer;margin:5px 5px 0 0}
-.btn.light{background:#f4efeb;color:var(--brown)}.btn.danger{background:#a96767}
-.item{border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.item strong{display:block}.tag{font-size:11px;background:var(--mint);padding:4px 8px;border-radius:20px}
-.note{background:#fff8ed;border:1px solid #f1e4cc;padding:13px;border-radius:12px;font-size:13px;line-height:1.7;color:#7c6c59}
-.preview{background:var(--mint);border-radius:16px;padding:20px;text-align:center}.preview h2{font-size:25px;color:var(--brown);margin:6px}
-footer{font-size:12px;color:var(--muted);padding:22px 0;text-align:center}
-@media(max-width:760px){.layout{grid-template-columns:1fr}aside{position:sticky;top:72px;z-index:2;padding:8px;overflow:auto;border-right:0;border-bottom:1px solid var(--line)}nav{display:flex;min-width:max-content}nav button{width:auto;padding:10px}.grid,.row{grid-template-columns:1fr}.stats{grid-template-columns:1fr}main{padding:18px}}
-</style></head>
-<body>
-<header><div class="brand">李知勳屬性卡套 · ✨ 🍚𝗛𝗼𝗼𝗻 𝗛𝗼𝗼𝗻 𝗶𝗰𝗲 𝗰𝗿𝗲𝗮𝗺🍚✨ <small>SELLER CONTROL PANEL</small></div><span class="tag">管理介面示範版</span></header>
-<div class="layout">
-<aside><nav>
-<button class="active" data-tab="home">🏠 總覽</button>
-<button data-tab="event">🗓️ 販售活動設定</button>
-<button data-tab="products">🧸 商品管理</button>
-<button data-tab="orders">🛍️ 訂單管理</button>
-<button data-tab="payment">💳 付款設定</button>
-<button data-tab="shipping">📦 運送設定</button>
-<button data-tab="design">🎨 網站外觀</button>
-</nav></aside>
-<main>
-<section id="home" class="panel active">
-<h1>管理總覽</h1><div class="sub">在這裡設定你的賣場，不必每次重新製作網站。</div>
-<div class="stats"><div class="stat">目前商品數<b id="statProducts">1</b></div><div class="stat">販售活動<b id="statEvent">1</b></div><div class="stat">示範訂單（非真實資料）<b>0</b></div></div>
-<div class="card"><h2>目前販售活動</h2><div id="homeEvent"></div><button class="btn" onclick="tab('event')">編輯活動設定</button></div>
-<div class="card"><h2>快速操作</h2><button class="btn" onclick="tab('products')">＋ 新增商品</button><button class="btn light" onclick="tab('design')">修改網站外觀</button></div>
-<div class="note">這是可在本機瀏覽器操作的管理介面原型。資料會暫存在目前瀏覽器，不會真的發布到公開網站，也不會接收客人訂單。正式版需要再接上雲端資料庫、管理員登入及安全的圖片／匯款檔案儲存。</div>
-</section>
-<section id="event" class="panel">
-<h1>販售活動設定</h1><div class="sub">每次開團都可以建立新的活動，設定不同日期與販售狀態。</div>
-<div class="card"><h2>活動內容</h2>
-<label>活動名稱</label><input id="eventName" value="Hoon Hoon 冰淇淋小貓開團">
-<div class="row"><div><label>開始時間</label><input id="startAt" type="datetime-local" value="2026-12-12T19:00"></div><div><label>結束時間</label><input id="endAt" type="datetime-local" value="2026-12-15T23:59"></div></div>
-<label>活動狀態</label><select id="eventStatus"><option>尚未開賣</option><option selected>開放接單</option><option>暫停接單</option><option>已結束</option></select>
-<label>活動公告</label><textarea id="eventDesc">雖然是冬天但還是可以擁有冰淇淋小貓🍚 頂著一顆沒有葉子的草莓🍓 先大大大大大吃一口‼️</textarea>
-<button class="btn" onclick="saveEvent()">儲存活動設定</button><button class="btn light" onclick="newEvent()">＋ 新增一團（示範）</button>
-</div><div class="preview"><div>🍓 活動預覽</div><h2 id="eventPreview">Hoon Hoon 冰淇淋小貓開團</h2><div id="datePreview">2026/12/12 19:00 — 2026/12/15 23:59</div><p id="descPreview"></p><b id="statusPreview">開放接單</b></div>
-</section>
-<section id="products" class="panel">
-<h1>商品管理</h1><div class="sub">新增商品、調整售價、設定描述及是否顯示。</div>
-<div class="card"><h2>新增／編輯商品</h2><input type="hidden" id="editId">
-<label>商品名稱</label><input id="prodName" value="Hoon Hoon 冰淇淋卡套">
-<div class="row"><div><label>售價（NT$）</label><input id="prodPrice" type="number" value="480"></div><div><label>販售方式</label><select id="prodStock"><option>不限量・接單製作</option><option>有限庫存</option><option>暫停販售</option></select></div></div>
-<label>商品說明</label><textarea id="prodDesc">尺寸約 12 × 17 cm。售價包含卡套、貼紙、掛布鑰匙圈及外包裝盒，不提供配件單獨加購。</textarea>
-<label>商品圖片（正式版可上傳）</label><input type="file" id="prodImage" accept="image/*"><div class="muted">此原型先示範文字及價格設定；圖片上傳功能會在正式版接上。</div>
-<button class="btn" onclick="saveProduct()">儲存商品</button><button class="btn light" onclick="clearProduct()">清空欄位</button></div>
-<div class="card"><h2>商品列表</h2><div id="productList"></div></div>
-</section>
-<section id="orders" class="panel">
-<h1>訂單管理</h1><div class="sub">正式版會在這裡顯示客人送出的訂單；目前尚未連接雲端資料庫。</div>
-<div class="card"><h2>訂單列表</h2><div class="note">目前尚未連接公開下單頁，因此沒有真實訂單。正式版會提供訂單編號、顧客資料、商品明細、匯款後五碼、匯款截圖、付款狀態及出貨狀態，並可匯出試算表。</div></div>
-</section>
-<section id="payment" class="panel">
-<h1>付款設定</h1><div class="sub">自行設定客人結帳時看到的付款資訊。</div>
-<div class="card"><h2>付款方式</h2><label>收款方式</label><select id="payMethod"><option>銀行轉帳</option><option>銀行轉帳／其他方式</option></select>
-<label>銀行名稱</label><input id="bankName" placeholder="例如：○○銀行">
-<label>銀行代碼</label><input id="bankCode" placeholder="例如：000">
-<label>收款帳號</label><input id="bankAccount" placeholder="請自行填入（正式版需安全保存）">
-<label>匯款提醒</label><textarea id="payNote">請於下單後依照提供的帳號完成匯款，並填寫匯款後五碼及上傳匯款截圖。</textarea>
-<button class="btn" onclick="saveSection('payment')">儲存付款設定</button>
-<div class="note">正式網站會限制只有管理員可查看完整帳號，並以安全方式保存匯款截圖。</div></div>
-</section>
-<section id="shipping" class="panel">
-<h1>運送設定</h1><div class="sub">設定運費、寄送方式及門市確認流程。</div>
-<div class="card"><h2>寄送方式</h2><label>主要寄送方式</label><select id="shipMethod"><option>7-11 賣貨便</option><option>郵寄</option><option>面交</option><option>其他</option></select>
-<label>運費（NT$）</label><input id="shipFee" type="number" placeholder="尚未設定">
-<label>門市確認流程</label><select id="storeFlow"><option>客人先下單，賣家之後聯絡確認門市</option><option>客人下單時自行填寫門市</option></select>
-<label>寄送說明</label><textarea id="shipNote">下單後由賣家聯絡確認 7-11 門市，再安排寄件。</textarea>
-<button class="btn" onclick="saveSection('shipping')">儲存運送設定</button>
-<div class="note">賣貨便自動建立寄件資料須先確認官方提供的整合方式及帳號資格；此介面不會假裝已完成串接。</div></div>
-</section>
-<section id="design" class="panel">
-<h1>網站外觀</h1><div class="sub">修改客人看到的品牌名稱、首頁文字及色系。</div>
-<div class="card"><h2>品牌資訊</h2><label>網站名稱</label><input id="brandName" value="Hoon Hoon ice cream">
-<label>首頁主標題</label><input id="heroTitle" value="🍚 Hoon Hoon ice cream 🍓">
-<label>首頁介紹</label><textarea id="heroText">雖然是冬天但還是可以擁有冰淇淋小貓🍚
-頂著一顆沒有葉子的草莓🍓
-先大大大大大吃一口‼️</textarea>
-<div class="row"><div><label>主要背景色</label><input type="color" id="bgColor" value="#e2f2ef"></div><div><label>品牌文字色</label><input type="color" id="textColor" value="#76695e"></div></div>
-<button class="btn" onclick="saveSection('design')">儲存外觀設定</button></div>
-</section>
-<footer>Hoon Hoon ice cream · 賣家管理介面原型</footer>
-</main></div>
-<script>
-const $=id=>document.getElementById(id);
-let products=JSON.parse(localStorage.getItem('hh_products')||'null')||[{id:1,name:'Hoon Hoon 冰淇淋卡套',price:480,stock:'不限量・接單製作',desc:'尺寸約 12 × 17 cm。售價包含卡套、貼紙、掛布鑰匙圈及外包裝盒，不提供配件單獨加購。'}];
-function tab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id))}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-function persist(){localStorage.setItem('hh_products',JSON.stringify(products));render()}
-function render(){ $('statProducts').textContent=products.length;$('productList').innerHTML=products.map(p=>`<div class="item"><div><strong>${esc(p.name)}</strong><small>NT$ ${p.price} · ${esc(p.stock)}</small></div><div><button class="btn light" onclick="editProduct(${p.id})">編輯</button><button class="btn danger" onclick="deleteProduct(${p.id})">刪除</button></div></div>`).join('');homeEvent()}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function saveProduct(){let id=+$('editId').value||Date.now();let p={id,name:$('prodName').value.trim()||'未命名商品',price:+$('prodPrice').value||0,stock:$('prodStock').value,desc:$('prodDesc').value};let i=products.findIndex(x=>x.id===id);if(i<0)products.push(p);else products[i]=p;persist();clearProduct();alert('已儲存到此瀏覽器的示範資料。')}
-function editProduct(id){let p=products.find(x=>x.id===id);$('editId').value=p.id;$('prodName').value=p.name;$('prodPrice').value=p.price;$('prodStock').value=p.stock;$('prodDesc').value=p.desc;tab('products')}
-function deleteProduct(id){if(confirm('確定刪除這項商品？')){products=products.filter(p=>p.id!==id);persist()}}
-function clearProduct(){$('editId').value='';$('prodName').value='';$('prodPrice').value='';$('prodDesc').value=''}
-function saveEvent(){localStorage.setItem('hh_event',JSON.stringify({name:$('eventName').value,start:$('startAt').value,end:$('endAt').value,status:$('eventStatus').value,desc:$('eventDesc').value}));homeEvent();eventPreview();alert('活動設定已儲存於此瀏覽器。')}
-function eventPreview(){let s=$('startAt').value,e=$('endAt').value;$('eventPreview').textContent=$('eventName').value;$('datePreview').textContent=(s||'未設定')+' — '+(e||'未設定');$('descPreview').textContent=$('eventDesc').value;$('statusPreview').textContent=$('eventStatus').value}
-['eventName','startAt','endAt','eventStatus','eventDesc'].forEach(id=>$(id).addEventListener('input',eventPreview));
-function newEvent(){if(confirm('新增活動示範：將活動名稱清空，請自行輸入新團資料。')){$('eventName').value='';$('eventDesc').value='';$('eventStatus').value='尚未開賣';eventPreview()}}
-function homeEvent(){let ev=JSON.parse(localStorage.getItem('hh_event')||'null')||{name:$('eventName').value,start:$('startAt').value,end:$('endAt').value,status:$('eventStatus').value};$('homeEvent').innerHTML=`<strong>${esc(ev.name)}</strong><p>${esc(ev.start||'')} 至 ${esc(ev.end||'')}</p><span class="tag">${esc(ev.status)}</span>`}
-function saveSection(key){let ids=key==='payment'?['payMethod','bankName','bankCode','bankAccount','payNote']:key==='shipping'?['shipMethod','shipFee','storeFlow','shipNote']:['brandName','heroTitle','heroText','bgColor','textColor'];let obj={};ids.forEach(id=>obj[id]=$(id).value);localStorage.setItem('hh_'+key,JSON.stringify(obj));alert('設定已儲存於此瀏覽器。')}
-function load(){let ev=JSON.parse(localStorage.getItem('hh_event')||'null');if(ev){$('eventName').value=ev.name;$('startAt').value=ev.start;$('endAt').value=ev.end;$('eventStatus').value=ev.status;$('eventDesc').value=ev.desc}['payment','shipping','design'].forEach(k=>{let o=JSON.parse(localStorage.getItem('hh_'+k)||'null');if(o)Object.entries(o).forEach(([id,v])=>{if($(id))$(id).value=v})});render();eventPreview()}
-load();
+:root{--bg:#f4f6f5;--ink:#62574f;--muted:#968b82;--brown:#8b7969;--mint:#e4f1ed;--line:#ece7e2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans TC",sans-serif}header{background:white;padding:18px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:900;color:var(--brown)}main{max-width:1100px;margin:auto;padding:24px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}input,textarea,select{width:100%;padding:11px;border:1px solid #ded7d0;border-radius:9px;font:inherit;margin:5px 0 12px}label{font-weight:750;font-size:13px}.btn{border:0;border-radius:10px;background:var(--brown);color:white;padding:10px 14px;font-weight:800;cursor:pointer;margin:4px}.light{background:#eee9e4;color:var(--brown)}.danger{background:#a96767}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.item{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}.muted{color:var(--muted);font-size:13px}.hidden{display:none}.status{background:var(--mint);padding:12px;border-radius:10px;line-height:1.6}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top} .scroll{overflow:auto}@media(max-width:700px){main{padding:12px}.row{grid-template-columns:1fr}header{padding:14px}}
+</style></head><body><header><div class="brand">李知勳屬性卡套 · Hoon Hoon ice cream<br><small>SELLER CONTROL PANEL</small></div><button class="btn light" id="logout" hidden>登出</button></header><main>
+<section class="card" id="login"><h2>管理員登入</h2><p class="muted">請使用你在 Supabase Authentication → Users 建立的管理員 Email 和密碼。</p><label>Email</label><input id="email" type="email" autocomplete="username"><label>密碼</label><input id="password" type="password" autocomplete="current-password"><button class="btn" id="loginBtn">登入</button><p id="loginMsg" class="status">只有已授權的管理員可以讀取訂單。</p></section>
+<div id="app" class="hidden">
+<section class="card"><h2>訂單管理</h2><p class="muted">付款狀態及出貨狀態可更新。匯款截圖採私人儲存，點選按鈕產生短效檢視連結。</p><button class="btn" id="refresh">重新載入訂單</button><div id="orders"></div></section>
+<section class="card"><h2>商品管理</h2><p class="muted">此處編輯 Supabase products 資料表中的第一筆商品。</p><label>商品名稱</label><input id="pname"><label>商品說明</label><textarea id="pdesc"></textarea><div class="row"><div><label>價格（NT$）</label><input id="pprice" type="number"></div><div><label>上架</label><select id="pactive"><option value="true">上架</option><option value="false">下架</option></select></div></div><div class="row"><div><label>販售開始時間</label><input id="pstart" type="datetime-local"></div><div><label>販售結束時間</label><input id="pend" type="datetime-local"></div></div><button class="btn" id="saveProduct">儲存商品設定</button><p id="productMsg" class="status"></p></section>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script>
+const $=id=>document.getElementById(id);let sb=null,productId=null;
+function configured(){return window.supabase&&window.SUPABASE_URL&&window.SUPABASE_PUBLISHABLE_KEY&&!window.SUPABASE_URL.includes('在這裡')&&!window.SUPABASE_PUBLISHABLE_KEY.includes('在這裡')}
+function msg(t){$('loginMsg').textContent=t}
+async function boot(){if(!configured()){msg('請先依 README 設定 config.js 的 Project URL 與 Publishable key。');$('loginBtn').disabled=true;return}sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY);const {data}=await sb.auth.getSession();if(data.session)await showApp()}
+$('loginBtn').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msg('登入失敗：'+error.message);return}await showApp()};
+$('logout').onclick=async()=>{await sb.auth.signOut();$('app').classList.add('hidden');$('login').classList.remove('hidden');$('logout').hidden=true};
+async function showApp(){$('login').classList.add('hidden');$('app').classList.remove('hidden');$('logout').hidden=false;await loadOrders();await loadProduct()}
+$('refresh').onclick=loadOrders;
+async function loadOrders(){const box=$('orders');box.textContent='載入中…';const {data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(200);if(error){box.textContent='讀取失敗：'+error.message;return}if(!data.length){box.textContent='目前沒有訂單。';return}box.innerHTML=data.map(o=>`<div class="item"><b>訂單 ${esc(o.id)}</b><p>${esc(o.created_at||'')}<br>社群：${esc(o.social_name)}<br>收件人：${esc(o.recipient_name)}｜電話：${esc(o.phone)}<br>數量：${esc(o.quantity)}｜金額：NT$${esc(o.total_amount)}<br>後五碼：${esc(o.bank_last5)}<br>備註：${esc(o.notes||'')}</p><div class="row"><div><label>付款狀態</label><select id="pay-${o.id}"><option ${o.payment_status==='待核對'?'selected':''}>待核對</option><option ${o.payment_status==='已付款'?'selected':''}>已付款</option><option ${o.payment_status==='未付款'?'selected':''}>未付款</option><option ${o.payment_status==='需確認'?'selected':''}>需確認</option></select></div><div><label>出貨狀態</label><select id="ship-${o.id}"><option ${o.shipping_status==='待處理'?'selected':''}>待處理</option><option ${o.shipping_status==='待聯絡門市'?'selected':''}>待聯絡門市</option><option ${o.shipping_status==='已建立賣貨便訂單'?'selected':''}>已建立賣貨便訂單</option><option ${o.shipping_status==='已寄出'?'selected':''}>已寄出</option><option ${o.shipping_status==='已完成'?'selected':''}>已完成</option></select></div></div><button class="btn" onclick="updateOrder('${o.id}')">儲存狀態</button><button class="btn light" onclick="viewProof('${escAttr(o.proof_path||'')}')">查看匯款截圖</button></div>`).join('')}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function escAttr(v){return String(v??'').replace(/['\\]/g,'')}
+window.updateOrder=async id=>{const {error}=await sb.from('orders').update({payment_status:$('pay-'+id).value,shipping_status:$('ship-'+id).value}).eq('id',id);alert(error?'更新失敗：'+error.message:'訂單狀態已更新');if(!error)loadOrders()};
+window.viewProof=async path=>{if(!path){alert('這筆訂單沒有付款證明路徑');return}const {data,error}=await sb.storage.from('payment-proofs').createSignedUrl(path,60);if(error){alert('無法開啟圖片：'+error.message);return}window.open(data.signedUrl,'_blank','noopener')};
+async function loadProduct(){const {data,error}=await sb.from('products').select('*').order('created_at',{ascending:true}).limit(1).maybeSingle();if(error){$('productMsg').textContent='商品讀取失敗：'+error.message;return}if(!data){$('productMsg').textContent='找不到商品資料。';return}productId=data.id;$('pname').value=data.name||'';$('pdesc').value=data.description||'';$('pprice').value=data.price||480;$('pactive').value=String(!!data.is_active);$('pstart').value=toLocal(data.sale_start);$('pend').value=toLocal(data.sale_end)}
+function toLocal(v){if(!v)return '';const d=new Date(v);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+$('saveProduct').onclick=async()=>{if(!productId){$('productMsg').textContent='沒有可更新的商品。';return}const start=$('pstart').value?new Date($('pstart').value).toISOString():null,end=$('pend').value?new Date($('pend').value).toISOString():null;const {error}=await sb.from('products').update({name:$('pname').value.trim(),description:$('pdesc').value.trim(),price:Number($('pprice').value),is_active:$('pactive').value==='true',sale_start:start,sale_end:end}).eq('id',productId);$('productMsg').textContent=error?'儲存失敗：'+error.message:'商品設定已儲存。';};
+boot();
 </script></body></html>
