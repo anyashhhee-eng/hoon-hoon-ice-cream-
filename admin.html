@@ -54,7 +54,7 @@ label{font-weight:750;font-size:13px}
   border-radius:10px;line-height:1.6;
   overflow-wrap:anywhere
 }
-.search-area{
+.search-area,.batch-area{
   background:#faf9f7;border:1px solid var(--line);
   border-radius:12px;padding:14px;margin:16px 0
 }
@@ -96,15 +96,6 @@ label{font-weight:750;font-size:13px}
   padding:20px;text-align:center;
   color:var(--muted)
 }
-
-/* 批次管理 */
-.batch-area{
-  background:#faf9f7;
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:15px;
-  margin:16px 0
-}
 .batch-area h3{
   margin:0 0 12px;
   font-size:16px
@@ -117,44 +108,34 @@ label{font-weight:750;font-size:13px}
   cursor:pointer
 }
 .batch-select-all input{
-  width:18px;
-  height:18px;
-  margin:0
+  width:18px;height:18px;margin:0
 }
 .batch-count{
-  font-weight:800;
-  color:var(--brown);
-  margin:8px 0
+  font-weight:800;color:var(--brown);margin:8px 0
 }
 .batch-actions{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px
+  display:grid;grid-template-columns:1fr 1fr;gap:12px
 }
-.batch-actions select{
-  margin-bottom:5px
-}
+.batch-actions select{margin-bottom:5px}
 .order-line{
-  display:flex;
-  align-items:flex-start;
-  gap:10px;
-  margin:12px 0
+  display:flex;align-items:flex-start;
+  gap:10px;margin:12px 0
 }
 .order-select{
-  width:19px;
-  height:19px;
-  flex-shrink:0;
-  margin:18px 0 0;
-  cursor:pointer
+  width:19px;height:19px;
+  flex-shrink:0;margin:18px 0 0;cursor:pointer
 }
-
+.order-number{
+  color:var(--brown);
+  font-weight:900;
+  overflow-wrap:anywhere
+}
 @media(max-width:700px){
   main{padding:12px}
-  .row{grid-template-columns:1fr}
+  .row,.batch-actions{grid-template-columns:1fr}
   header{padding:14px}
   .card{padding:15px}
   .order-item summary{align-items:flex-start}
-  .batch-actions{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -196,7 +177,7 @@ label{font-weight:750;font-size:13px}
 
     <p class="muted">
       訂單預設折疊，點擊訂單即可展開完整資料。
-      可搜尋訂單編號及收件人姓名。
+      可搜尋 HH 訂單編號及收件人姓名。
       匯款截圖採私人儲存，點選按鈕產生短效檢視連結。
     </p>
 
@@ -206,13 +187,11 @@ label{font-weight:750;font-size:13px}
     <div class="search-area">
       <label for="orderSearch">🔎 搜尋訂單</label>
       <input id="orderSearch" type="search"
-        placeholder="輸入訂單編號或收件人姓名">
+        placeholder="輸入 HH 訂單編號或收件人姓名">
       <div class="muted" id="orderCount">尚未載入訂單</div>
     </div>
 
-    <!-- 批次管理區 -->
     <div class="batch-area">
-
       <h3>批次訂單管理</h3>
 
       <label class="batch-select-all">
@@ -225,17 +204,14 @@ label{font-weight:750;font-size:13px}
       </div>
 
       <div class="batch-actions">
-
         <div>
           <label for="batchPayment">批次修改付款狀態</label>
-
           <select id="batchPayment">
             <option value="待核對">待核對</option>
             <option value="已付款">已付款</option>
             <option value="未付款">未付款</option>
             <option value="需確認">需確認</option>
           </select>
-
           <button class="btn" id="applyBatchPayment" disabled>
             套用付款狀態
           </button>
@@ -243,7 +219,6 @@ label{font-weight:750;font-size:13px}
 
         <div>
           <label for="batchShipping">批次修改出貨狀態</label>
-
           <select id="batchShipping">
             <option value="待處理">待處理</option>
             <option value="待聯絡門市">待聯絡門市</option>
@@ -251,12 +226,10 @@ label{font-weight:750;font-size:13px}
             <option value="已寄出">已寄出</option>
             <option value="已完成">已完成</option>
           </select>
-
           <button class="btn" id="applyBatchShipping" disabled>
             套用出貨狀態
           </button>
         </div>
-
       </div>
 
       <button class="btn light" id="clearSelection" disabled>
@@ -266,7 +239,6 @@ label{font-weight:750;font-size:13px}
       <p class="muted">
         批次操作只會修改你勾選的訂單，不會修改未選取的訂單。
       </p>
-
     </div>
 
     <div id="orders">
@@ -353,6 +325,14 @@ function esc(v){
   }[c]));
 }
 
+function formatDate(value){
+  if(!value) return '';
+  return new Date(value).toLocaleString('zh-TW',{
+    timeZone:'Asia/Taipei',
+    hour12:false
+  });
+}
+
 /* 初始化 */
 async function boot(){
 
@@ -437,7 +417,7 @@ async function showApp(){
 /* 重新載入 */
 $('refresh').onclick = loadOrders;
 
-/* 讀取後台訂單：畫面最多顯示200筆 */
+/* 讀取全部訂單：每批500筆，不限制200筆 */
 async function loadOrders(){
 
   selectedOrderIds.clear();
@@ -446,22 +426,42 @@ async function loadOrders(){
   const box = $('orders');
 
   box.innerHTML = '<div class="empty">訂單載入中……</div>';
-  $('orderCount').textContent = '載入中……';
+  $('orderCount').textContent = '正在讀取訂單……';
 
-  const {data,error} = await sb
-    .from('orders')
-    .select('*')
-    .order('created_at',{ascending:false})
-    .limit(200);
+  const loaded = [];
+  const pageSize = 500;
+  let from = 0;
 
-  if(error){
+  try{
+
+    while(true){
+
+      const {data,error} = await sb
+        .from('orders')
+        .select('*')
+        .order('created_at',{ascending:false})
+        .order('id',{ascending:false})
+        .range(from,from + pageSize - 1);
+
+      if(error) throw error;
+
+      const batch = data || [];
+      loaded.push(...batch);
+
+      if(batch.length < pageSize) break;
+
+      from += batch.length;
+    }
+
+    allOrders = loaded;
+    renderOrders();
+
+  }catch(error){
+
     box.textContent = '讀取失敗：' + error.message;
     $('orderCount').textContent = '讀取失敗';
-    return;
-  }
 
-  allOrders = data || [];
-  renderOrders();
+  }
 }
 
 /* 取得目前搜尋結果 */
@@ -470,10 +470,15 @@ function getFilteredOrders(){
   const keyword = $('orderSearch').value.trim().toLowerCase();
 
   return allOrders.filter(o=>{
-    const id = String(o.id || '').toLowerCase();
-    const name = String(o.recipient_name || '').toLowerCase();
 
-    return id.includes(keyword) || name.includes(keyword);
+    const orderNumber =
+      String(o.order_number || '').toLowerCase();
+
+    const name =
+      String(o.recipient_name || '').toLowerCase();
+
+    return orderNumber.includes(keyword) ||
+      name.includes(keyword);
   });
 }
 
@@ -514,17 +519,13 @@ $('selectAllOrders').addEventListener('change',e=>{
   const filtered = getFilteredOrders();
 
   if(e.target.checked){
-
     filtered.forEach(o=>{
       selectedOrderIds.add(String(o.id));
     });
-
   }else{
-
     filtered.forEach(o=>{
       selectedOrderIds.delete(String(o.id));
     });
-
   }
 
   renderOrders();
@@ -606,25 +607,15 @@ async function applyBatchStatus(field,selectId,label){
   }
 }
 
-/* 批次付款狀態 */
 $('applyBatchPayment').addEventListener('click',()=>{
-  applyBatchStatus(
-    'payment_status',
-    'batchPayment',
-    '付款狀態'
-  );
+  applyBatchStatus('payment_status','batchPayment','付款狀態');
 });
 
-/* 批次出貨狀態 */
 $('applyBatchShipping').addEventListener('click',()=>{
-  applyBatchStatus(
-    'shipping_status',
-    'batchShipping',
-    '出貨狀態'
-  );
+  applyBatchStatus('shipping_status','batchShipping','出貨狀態');
 });
 
-/* 匯出全部訂單：Excel xlsx，不限200筆 */
+/* 匯出全部訂單 Excel */
 $('exportOrders').addEventListener('click',async()=>{
 
   const button = $('exportOrders');
@@ -641,16 +632,9 @@ $('exportOrders').addEventListener('click',async()=>{
 
     button.textContent = '正在計算訂單數量……';
 
-    const {count,countError} = await (async()=>{
-      const result = await sb
-        .from('orders')
-        .select('id',{count:'exact',head:true});
-
-      return {
-        count:result.count,
-        countError:result.error
-      };
-    })();
+    const {count,error:countError} = await sb
+      .from('orders')
+      .select('id',{count:'exact',head:true});
 
     if(countError) throw countError;
 
@@ -674,7 +658,7 @@ $('exportOrders').addEventListener('click',async()=>{
 
       const {data,error} = await sb
         .from('orders')
-        .select('id, created_at, social_name, recipient_name, phone, quantity, total_amount, bank_last5, payment_status, shipping_status, notes')
+        .select('id,order_number,created_at,social_name,recipient_name,phone,quantity,total_amount,bank_last5,payment_status,shipping_status,notes')
         .order('created_at',{ascending:false})
         .order('id',{ascending:false})
         .range(from,from + pageSize - 1);
@@ -684,25 +668,25 @@ $('exportOrders').addEventListener('click',async()=>{
       const batch = data || [];
 
       if(batch.length === 0){
-        throw new Error(
-          '讀取訂單時資料筆數不完整，請重新匯出。'
-        );
+        throw new Error('讀取訂單時資料筆數不完整，請重新匯出。');
       }
 
       exportOrders.push(...batch);
       from += batch.length;
     }
 
+    if(exportOrders.length !== count){
+      throw new Error(
+        '訂單總數與實際讀取筆數不一致，請重新匯出。'
+      );
+    }
+
     button.textContent = '正在建立 Excel 試算表……';
 
     const rows = exportOrders.map(order=>({
-      '訂單編號':String(order.id ?? ''),
-      '下單時間':order.created_at
-        ? new Date(order.created_at).toLocaleString('zh-TW',{
-            timeZone:'Asia/Taipei',
-            hour12:false
-          })
-        : '',
+      '訂單編號':String(order.order_number ?? ''),
+      '資料庫識別碼':String(order.id ?? ''),
+      '下單時間':formatDate(order.created_at),
       '社群名稱':String(order.social_name ?? ''),
       '收件人姓名':String(order.recipient_name ?? ''),
       '電話':String(order.phone ?? ''),
@@ -717,6 +701,7 @@ $('exportOrders').addEventListener('click',async()=>{
     const worksheet = XLSX.utils.json_to_sheet(rows);
 
     worksheet['!cols'] = [
+      {wch:34},
       {wch:38},
       {wch:22},
       {wch:20},
@@ -730,11 +715,10 @@ $('exportOrders').addEventListener('click',async()=>{
       {wch:35}
     ];
 
-    /* 自動篩選 */
     worksheet['!autofilter'] = {
       ref:XLSX.utils.encode_range({
         s:{r:0,c:0},
-        e:{r:rows.length,c:10}
+        e:{r:rows.length,c:11}
       })
     };
 
@@ -770,6 +754,7 @@ $('exportOrders').addEventListener('click',async()=>{
 
     button.disabled = false;
     button.textContent = originalText;
+
   }
 });
 
@@ -780,8 +765,9 @@ function renderOrders(){
   const filtered = getFilteredOrders();
 
   $('orderCount').textContent =
-    '共 ' + allOrders.length + ' 筆訂單，目前顯示 ' +
-    filtered.length + ' 筆搜尋結果。';
+    '資料庫共載入 ' + allOrders.length +
+    ' 筆訂單，目前符合搜尋條件 ' +
+    filtered.length + ' 筆。';
 
   if(!filtered.length){
     box.innerHTML = '<div class="empty">沒有符合條件的訂單。</div>';
@@ -807,14 +793,14 @@ function renderOrders(){
           <div class="order-summary-main">
             <b>${esc(o.recipient_name || '未填寫收件人')}</b>
 
+            <div class="order-number">
+              ${esc(o.order_number || '尚無訂單編號')}
+            </div>
+
             <div class="order-preview">
               <span>NT$${esc(o.total_amount)}</span>
               <span>${esc(o.payment_status || '待核對')}</span>
               <span>${esc(o.shipping_status || '待處理')}</span>
-            </div>
-
-            <div class="muted">
-              訂單編號：${esc(o.id)}
             </div>
           </div>
         </summary>
@@ -823,10 +809,10 @@ function renderOrders(){
 
           <p>
             <b>訂單編號：</b><br>
-            ${esc(o.id)}<br>
+            <span class="order-number">${esc(o.order_number || '')}</span><br>
 
             <b>建立時間：</b><br>
-            ${esc(o.created_at || '')}<br>
+            ${esc(formatDate(o.created_at))}<br>
 
             <b>社群名稱：</b>${esc(o.social_name)}<br>
             <b>收件人：</b>${esc(o.recipient_name)}<br>
@@ -841,24 +827,22 @@ function renderOrders(){
 
             <div>
               <label>付款狀態</label>
-
               <select id="pay-${esc(o.id)}">
-                <option ${o.payment_status==='待核對'?'selected':''}>待核對</option>
-                <option ${o.payment_status==='已付款'?'selected':''}>已付款</option>
-                <option ${o.payment_status==='未付款'?'selected':''}>未付款</option>
-                <option ${o.payment_status==='需確認'?'selected':''}>需確認</option>
+                <option value="待核對" ${o.payment_status==='待核對'?'selected':''}>待核對</option>
+                <option value="已付款" ${o.payment_status==='已付款'?'selected':''}>已付款</option>
+                <option value="未付款" ${o.payment_status==='未付款'?'selected':''}>未付款</option>
+                <option value="需確認" ${o.payment_status==='需確認'?'selected':''}>需確認</option>
               </select>
             </div>
 
             <div>
               <label>出貨狀態</label>
-
               <select id="ship-${esc(o.id)}">
-                <option ${o.shipping_status==='待處理'?'selected':''}>待處理</option>
-                <option ${o.shipping_status==='待聯絡門市'?'selected':''}>待聯絡門市</option>
-                <option ${o.shipping_status==='已建立賣貨便訂單'?'selected':''}>已建立賣貨便訂單</option>
-                <option ${o.shipping_status==='已寄出'?'selected':''}>已寄出</option>
-                <option ${o.shipping_status==='已完成'?'selected':''}>已完成</option>
+                <option value="待處理" ${o.shipping_status==='待處理'?'selected':''}>待處理</option>
+                <option value="待聯絡門市" ${o.shipping_status==='待聯絡門市'?'selected':''}>待聯絡門市</option>
+                <option value="已建立賣貨便訂單" ${o.shipping_status==='已建立賣貨便訂單'?'selected':''}>已建立賣貨便訂單</option>
+                <option value="已寄出" ${o.shipping_status==='已寄出'?'selected':''}>已寄出</option>
+                <option value="已完成" ${o.shipping_status==='已完成'?'selected':''}>已完成</option>
               </select>
             </div>
 
@@ -877,6 +861,7 @@ function renderOrders(){
             <button class="btn danger"
               data-action="delete"
               data-id="${esc(o.id)}"
+              data-number="${esc(o.order_number || '')}"
               data-name="${esc(o.recipient_name || '')}">🗑️ 刪除訂單</button>
 
           </div>
@@ -891,7 +876,7 @@ function renderOrders(){
   updateBatchUI();
 }
 
-/* 搜尋輸入：更換搜尋條件時清除舊選取 */
+/* 搜尋輸入 */
 $('orderSearch').addEventListener('input',()=>{
 
   selectedOrderIds.clear();
@@ -918,6 +903,7 @@ $('orders').addEventListener('click',async e=>{
   if(action === 'delete'){
     await deleteOrder(
       button.dataset.id,
+      button.dataset.number || '',
       button.dataset.name || ''
     );
   }
@@ -973,11 +959,11 @@ async function viewProof(path){
 }
 
 /* 刪除訂單及付款截圖 */
-async function deleteOrder(id,recipientName){
+async function deleteOrder(id,orderNumber,recipientName){
 
   const confirmed = confirm(
     '確定要刪除這筆訂單嗎？\n\n' +
-    '訂單編號：' + id + '\n' +
+    '訂單編號：' + orderNumber + '\n' +
     '收件人：' + recipientName + '\n\n' +
     '刪除後無法復原！'
   );
