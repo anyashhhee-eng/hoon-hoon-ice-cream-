@@ -147,7 +147,7 @@ label{font-weight:750;font-size:13px}
     </p>
 
     <button class="btn" id="refresh">重新載入訂單</button>
-    <button class="btn" id="exportOrders">匯出全部訂單 CSV</button>
+    <button class="btn" id="exportOrders">匯出全部訂單 Excel</button>
 
     <div class="search-area">
       <label for="orderSearch">🔎 搜尋訂單</label>
@@ -207,6 +207,7 @@ label{font-weight:750;font-size:13px}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="config.js"></script>
 
 <script>
@@ -341,18 +342,23 @@ async function loadOrders(){
   renderOrders();
 }
 
-/* 匯出全部訂單：分批讀取，不限200筆 */
+/* 匯出全部訂單：Excel xlsx，分批讀取，不限200筆 */
 $('exportOrders').addEventListener('click',async()=>{
 
   const button = $('exportOrders');
   const originalText = button.textContent;
+
+  if(!window.XLSX){
+    alert('Excel 匯出程式載入失敗，請重新整理頁面後再試。');
+    return;
+  }
 
   button.disabled = true;
 
   try{
 
     const exportOrders = [];
-    const pageSize = 1000;
+    const pageSize = 500;
     let from = 0;
 
     while(true){
@@ -369,11 +375,13 @@ $('exportOrders').addEventListener('click',async()=>{
       if(error) throw error;
 
       const batch = data || [];
+
+      if(batch.length === 0) break;
+
       exportOrders.push(...batch);
+      from += batch.length;
 
       if(batch.length < pageSize) break;
-
-      from += pageSize;
     }
 
     if(exportOrders.length === 0){
@@ -381,61 +389,90 @@ $('exportOrders').addEventListener('click',async()=>{
       return;
     }
 
-    const headers = [
-      '訂單編號','下單時間','社群名稱','收件人姓名',
-      '電話','數量','總金額','匯款後五碼',
-      '付款狀態','出貨狀態','備註'
+    button.textContent = '正在建立 Excel 試算表……';
+
+    const rows = exportOrders.map(order=>({
+      '訂單編號':String(order.id ?? ''),
+      '下單時間':order.created_at
+        ? new Date(order.created_at).toLocaleString('zh-TW',{
+            timeZone:'Asia/Taipei',
+            hour12:false
+          })
+        : '',
+      '社群名稱':String(order.social_name ?? ''),
+      '收件人姓名':String(order.recipient_name ?? ''),
+      '電話':String(order.phone ?? ''),
+      '數量':Number(order.quantity ?? 0),
+      '總金額':Number(order.total_amount ?? 0),
+      '匯款後五碼':String(order.bank_last5 ?? ''),
+      '付款狀態':String(order.payment_status ?? ''),
+      '出貨狀態':String(order.shipping_status ?? ''),
+      '備註':String(order.notes ?? '')
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(rows);
+
+    /* 設定欄寬 */
+    worksheet['!cols'] = [
+      {wch:38},
+      {wch:22},
+      {wch:20},
+      {wch:18},
+      {wch:16},
+      {wch:10},
+      {wch:14},
+      {wch:16},
+      {wch:14},
+      {wch:24},
+      {wch:35}
     ];
 
-    const fields = [
-      'id','created_at','social_name','recipient_name',
-      'phone','quantity','total_amount','bank_last5',
-      'payment_status','shipping_status','notes'
-    ];
+    /* 凍結第一列標題 */
+    worksheet['!freeze'] = {
+      xSplit:0,
+      ySplit:1,
+      topLeftCell:'A2',
+      activePane:'bottomLeft',
+      state:'frozen'
+    };
 
-    function csvCell(value){
-      let text = String(value ?? '');
+    /* 自動篩選 */
+    worksheet['!autofilter'] = {
+      ref:XLSX.utils.encode_range({
+        s:{r:0,c:0},
+        e:{r:rows.length,c:10}
+      })
+    };
 
-      /* 避免買家輸入內容被試算表當成公式 */
-      if(/^[\s]*[=+\-@]/.test(text)){
-        text = "'" + text;
-      }
+    /* 建立工作簿 */
+    const workbook = XLSX.utils.book_new();
 
-      return '"' + text.replace(/"/g,'""') + '"';
-    }
+    XLSX.utils.book_append_sheet(
+      workbook,
+      worksheet,
+      '全部訂單'
+    );
 
-    const csvRows = [
-      headers.map(csvCell).join(','),
-      ...exportOrders.map(order =>
-        fields.map(field => csvCell(order[field])).join(',')
-      )
-    ];
+    /* 匯出真正的 Excel 檔案 */
+    XLSX.writeFile(
+      workbook,
+      'Hoon-Hoon-全部訂單.xlsx',
+      {bookType:'xlsx'}
+    );
 
-    /* UTF-8 BOM，避免 Excel 中文亂碼 */
-    const csvContent = '\uFEFF' + csvRows.join('\r\n');
-
-    const blob = new Blob([csvContent],{
-      type:'text/csv;charset=utf-8;'
-    });
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-
-    link.href = url;
-    link.download = 'Hoon-Hoon-訂單整理.csv';
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-
-    alert('成功匯出 ' + exportOrders.length + ' 筆訂單！');
+    alert(
+      '成功匯出 ' + exportOrders.length +
+      ' 筆訂單！\n\n檔案格式：Excel 試算表（.xlsx）'
+    );
 
   }catch(error){
 
-    console.error('訂單匯出失敗：',error);
-    alert('匯出失敗：' + (error.message || '請確認管理員登入及資料庫權限。'));
+    console.error('Excel 匯出失敗：',error);
+
+    alert(
+      '匯出失敗：' +
+      (error.message || '請確認管理員登入及資料庫權限。')
+    );
 
   }finally{
 
