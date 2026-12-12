@@ -255,12 +255,11 @@ button:disabled{opacity:.6;cursor:not-allowed}
   </form>
 </section>
 
-<!-- 買家自行查單 -->
 <section class="card" id="lookupSection">
   <h2>🔎 買家自行查詢訂單</h2>
 
   <div class="note">
-    請輸入下單成功時取得的訂單編號，以及下單時填寫的完整手機號碼。
+    請輸入下單成功時取得的 HH 訂單編號，以及下單時填寫的完整手機號碼。
     兩項資料都正確才能查詢。
   </div>
 
@@ -270,8 +269,8 @@ button:disabled{opacity:.6;cursor:not-allowed}
       id="lookupOrderId"
       type="text"
       required
-      maxlength="36"
-      placeholder="請輸入完整訂單編號"
+      maxlength="60"
+      placeholder="例如 HH-0001-20261212-190530"
     >
 
     <label>下單時的完整手機號碼</label>
@@ -426,6 +425,7 @@ $('copyBank').addEventListener('click', async () => {
   }
 });
 
+// 建立訂單：由資料庫產生 HH 訂單編號。
 $('orderForm').addEventListener('submit', async e => {
 
   e.preventDefault();
@@ -498,41 +498,39 @@ $('orderForm').addEventListener('submit', async e => {
 
     if(up.error) throw up.error;
 
-    // 由瀏覽器產生訂單 UUID，避免要求買家 SELECT 訂單資料表。
-    const orderId = crypto.randomUUID();
+    const notes = [
+      fd.get('email') ?
+        'Email: ' + String(fd.get('email')).trim() : '',
+      String(fd.get('note') || '').trim()
+    ].filter(Boolean).join('\n');
 
-    const payload = {
-      id:orderId,
-      social_name:String(fd.get('socialName')).trim(),
-      recipient_name:String(fd.get('recipient')).trim(),
-      phone:phone,
-      quantity:q,
-      total_amount:price * q,
-      bank_last5:last,
-      proof_path:proofPath,
-      notes:[
-        fd.get('email') ?
-          'Email: ' + String(fd.get('email')).trim() : '',
-        String(fd.get('note') || '').trim()
-      ].filter(Boolean).join('\n'),
-      payment_status:'待核對',
-      shipping_status:'待處理'
-    };
+    const {data:orderNumber, error:orderError} = await client.rpc(
+      'create_order',
+      {
+        p_social_name:String(fd.get('socialName')).trim(),
+        p_recipient_name:String(fd.get('recipient')).trim(),
+        p_phone:phone,
+        p_quantity:q,
+        p_total_amount:price * q,
+        p_bank_last5:last,
+        p_proof_path:proofPath,
+        p_notes:notes
+      }
+    );
 
-    const ins = await client
-      .from('orders')
-      .insert(payload);
+    if(orderError) throw orderError;
 
-    if(ins.error) throw ins.error;
+    if(!orderNumber || typeof orderNumber !== 'string'){
+      throw new Error('未能取得訂單編號，請聯絡賣家確認。');
+    }
 
     show(
-      '訂單已成功送出！請截圖保存以下訂單編號：' +
-      orderId +
+      '🎉 訂單已成功送出！請截圖保存訂單編號：' +
+      orderNumber +
       '。賣家核對款項後會再聯絡你安排 7-11 賣貨便。'
     );
 
-    // 保留訂單編號，方便買家直接帶入查單欄位。
-    $('lookupOrderId').value = orderId;
+    $('lookupOrderId').value = orderNumber;
     $('lookupPhone').value = phone;
 
     f.reset();
@@ -559,7 +557,7 @@ $('orderForm').addEventListener('submit', async e => {
 
 });
 
-// 買家查單：透過 Supabase 安全 RPC，比對訂單編號與完整電話。
+// 買家查單：使用 HH 訂單編號及完整電話號碼。
 $('lookupForm').addEventListener('submit', async e => {
 
   e.preventDefault();
@@ -575,14 +573,14 @@ $('lookupForm').addEventListener('submit', async e => {
       throw new Error('網站尚未完成設定，請稍後再試。');
     }
 
-    const orderId = $('lookupOrderId').value.trim();
+    const orderNumber = $('lookupOrderId').value.trim();
     const phone = $('lookupPhone').value.trim();
 
-    const uuidPattern =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const orderPattern =
+      /^HH-[0-9]{4,}-[0-9]{8}-[0-9]{6}$/;
 
-    if(!uuidPattern.test(orderId)){
-      throw new Error('請輸入正確的訂單編號。');
+    if(!orderPattern.test(orderNumber)){
+      throw new Error('請輸入正確的 HH 訂單編號。');
     }
 
     if(!phone){
@@ -590,7 +588,7 @@ $('lookupForm').addEventListener('submit', async e => {
     }
 
     const {data, error} = await client.rpc('lookup_my_order',{
-      p_order_id:orderId,
+      p_order_number:orderNumber,
       p_phone:phone
     });
 
@@ -606,7 +604,6 @@ $('lookupForm').addEventListener('submit', async e => {
 
     $('lookupMessage').hidden = true;
     $('lookupResult').hidden = false;
-
     $('lookupResult').innerHTML = '';
 
     const heading = document.createElement('b');
@@ -614,7 +611,7 @@ $('lookupForm').addEventListener('submit', async e => {
     $('lookupResult').appendChild(heading);
 
     const fields = [
-      ['訂單編號',order.order_id],
+      ['訂單編號',order.order_number],
       ['購買數量',order.quantity + ' 個'],
       ['商品金額','NT$' + Number(order.total_amount).toLocaleString()],
       ['付款狀態',order.payment_status || '待核對'],
@@ -644,7 +641,7 @@ $('lookupForm').addEventListener('submit', async e => {
 
     copyButton.addEventListener('click', async () => {
       try{
-        await navigator.clipboard.writeText(order.order_id);
+        await navigator.clipboard.writeText(order.order_number);
         alert('訂單編號已複製！');
       }catch(error){
         alert('複製失敗，請手動複製訂單編號。');
