@@ -14,7 +14,6 @@
   --brown:#8b7969;
   --mint:#e4f1ed;
   --line:#ece7e2;
-  --pink:#fff1f1
 }
 *{box-sizing:border-box}
 body{
@@ -138,7 +137,6 @@ label{font-weight:750;font-size:13px}
 
 <div id="app" class="hidden">
 
-  <!-- 訂單管理 -->
   <section class="card">
     <h2>訂單管理</h2>
 
@@ -149,14 +147,12 @@ label{font-weight:750;font-size:13px}
     </p>
 
     <button class="btn" id="refresh">重新載入訂單</button>
+    <button class="btn" id="exportOrders">匯出全部訂單 CSV</button>
 
     <div class="search-area">
       <label for="orderSearch">🔎 搜尋訂單</label>
-      <input
-        id="orderSearch"
-        type="search"
-        placeholder="輸入訂單編號或收件人姓名"
-      >
+      <input id="orderSearch" type="search"
+        placeholder="輸入訂單編號或收件人姓名">
       <div class="muted" id="orderCount">尚未載入訂單</div>
     </div>
 
@@ -165,7 +161,6 @@ label{font-weight:750;font-size:13px}
     </div>
   </section>
 
-  <!-- 商品管理 -->
   <section class="card">
     <h2>商品管理</h2>
 
@@ -184,7 +179,6 @@ label{font-weight:750;font-size:13px}
         <label>價格（NT$）</label>
         <input id="pprice" type="number" min="0">
       </div>
-
       <div>
         <label>上架</label>
         <select id="pactive">
@@ -199,7 +193,6 @@ label{font-weight:750;font-size:13px}
         <label>販售開始時間</label>
         <input id="pstart" type="datetime-local">
       </div>
-
       <div>
         <label>販售結束時間</label>
         <input id="pend" type="datetime-local">
@@ -306,6 +299,8 @@ $('logout').onclick = async()=>{
   $('logout').hidden = true;
 
   allOrders = [];
+  $('orders').innerHTML = '<div class="empty">請重新登入以查看訂單。</div>';
+  $('orderCount').textContent = '尚未載入訂單';
 };
 
 /* 顯示後台 */
@@ -322,7 +317,7 @@ async function showApp(){
 /* 重新載入 */
 $('refresh').onclick = loadOrders;
 
-/* 讀取訂單 */
+/* 讀取後台訂單：畫面最多顯示200筆 */
 async function loadOrders(){
 
   const box = $('orders');
@@ -343,9 +338,111 @@ async function loadOrders(){
   }
 
   allOrders = data || [];
-
   renderOrders();
 }
+
+/* 匯出全部訂單：分批讀取，不限200筆 */
+$('exportOrders').addEventListener('click',async()=>{
+
+  const button = $('exportOrders');
+  const originalText = button.textContent;
+
+  button.disabled = true;
+
+  try{
+
+    const exportOrders = [];
+    const pageSize = 1000;
+    let from = 0;
+
+    while(true){
+
+      button.textContent =
+        '正在整理 ' + exportOrders.length + ' 筆訂單……';
+
+      const {data,error} = await sb
+        .from('orders')
+        .select('id, created_at, social_name, recipient_name, phone, quantity, total_amount, bank_last5, payment_status, shipping_status, notes')
+        .order('created_at',{ascending:false})
+        .range(from,from + pageSize - 1);
+
+      if(error) throw error;
+
+      const batch = data || [];
+      exportOrders.push(...batch);
+
+      if(batch.length < pageSize) break;
+
+      from += pageSize;
+    }
+
+    if(exportOrders.length === 0){
+      alert('目前沒有訂單可以匯出。');
+      return;
+    }
+
+    const headers = [
+      '訂單編號','下單時間','社群名稱','收件人姓名',
+      '電話','數量','總金額','匯款後五碼',
+      '付款狀態','出貨狀態','備註'
+    ];
+
+    const fields = [
+      'id','created_at','social_name','recipient_name',
+      'phone','quantity','total_amount','bank_last5',
+      'payment_status','shipping_status','notes'
+    ];
+
+    function csvCell(value){
+      let text = String(value ?? '');
+
+      /* 避免買家輸入內容被試算表當成公式 */
+      if(/^[\s]*[=+\-@]/.test(text)){
+        text = "'" + text;
+      }
+
+      return '"' + text.replace(/"/g,'""') + '"';
+    }
+
+    const csvRows = [
+      headers.map(csvCell).join(','),
+      ...exportOrders.map(order =>
+        fields.map(field => csvCell(order[field])).join(',')
+      )
+    ];
+
+    /* UTF-8 BOM，避免 Excel 中文亂碼 */
+    const csvContent = '\uFEFF' + csvRows.join('\r\n');
+
+    const blob = new Blob([csvContent],{
+      type:'text/csv;charset=utf-8;'
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = 'Hoon-Hoon-訂單整理.csv';
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+    alert('成功匯出 ' + exportOrders.length + ' 筆訂單！');
+
+  }catch(error){
+
+    console.error('訂單匯出失敗：',error);
+    alert('匯出失敗：' + (error.message || '請確認管理員登入及資料庫權限。'));
+
+  }finally{
+
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+});
 
 /* 搜尋及顯示訂單 */
 function renderOrders(){
@@ -436,24 +533,18 @@ function renderOrders(){
 
         <div class="order-actions">
 
-          <button
-            class="btn"
+          <button class="btn"
             data-action="update"
-            data-id="${esc(o.id)}"
-          >儲存狀態</button>
+            data-id="${esc(o.id)}">儲存狀態</button>
 
-          <button
-            class="btn light"
+          <button class="btn light"
             data-action="proof"
-            data-path="${esc(o.proof_path || '')}"
-          >查看匯款截圖</button>
+            data-path="${esc(o.proof_path || '')}">查看匯款截圖</button>
 
-          <button
-            class="btn danger"
+          <button class="btn danger"
             data-action="delete"
             data-id="${esc(o.id)}"
-            data-name="${esc(o.recipient_name || '')}"
-          >🗑️ 刪除訂單</button>
+            data-name="${esc(o.recipient_name || '')}">🗑️ 刪除訂單</button>
 
         </div>
 
@@ -551,7 +642,6 @@ async function deleteOrder(id,recipientName){
 
   if(!confirmed) return;
 
-  /* 先取得付款截圖路徑 */
   const {data:order,error:readError} = await sb
     .from('orders')
     .select('proof_path')
@@ -567,7 +657,6 @@ async function deleteOrder(id,recipientName){
     return;
   }
 
-  /* 刪除訂單資料 */
   const {error:deleteError} = await sb
     .from('orders')
     .delete()
@@ -579,7 +668,6 @@ async function deleteOrder(id,recipientName){
     return;
   }
 
-  /* 刪除私人付款截圖 */
   if(order.proof_path){
 
     const {error:storageError} = await sb
